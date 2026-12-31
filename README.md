@@ -1,0 +1,59 @@
+# KGS Project Connector
+
+**Kahroba Games Studio** · Private developer toolkit · Staging only · `v0.1.0-beta.1`
+
+Use Codex to review assigned work, propose updates and record approved changes in KGS Project Manager. The connector pairs a reusable skill with the studio’s remote Model Context Protocol (MCP) service.
+
+[راهنمای فارسی](docs/quickstart.fa.md) · [Codex configuration](config/codex.example.toml) · [Skill instructions](skills/kahroba-work/SKILL.md)
+
+## Quick start
+
+Download the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.1) or clone the tagged revision.
+
+```sh
+git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/abolpv/kgs-project-connector.git
+cd kgs-project-connector
+```
+
+1. Get the staging endpoint and a personal project credential from the project owner through an approved private channel. Repository access alone does not grant project access.
+2. Copy [kahroba-work](skills/kahroba-work/) into `~/.agents/skills/`. Review any installed copy before replacing it.
+3. Merge the example into `~/.codex/config.toml`. Replace the placeholder URL with the approved endpoint. Keep the token out of the file. Load `KAHROBA_STAGE_TOKEN` from your credential manager before launching Codex.
+4. Open the project workspace and ask Codex to run `project_context`. Check the project, version and assignments before proposing updates.
+
+> **First session**
+> “Use $kahroba-work to check my assigned goals. I tested the login flow on a phone. Draft a report without changing progress. Show me the preview and wait for approval.”
+
+## Daily workflow
+
+| Intent | MCP tool | Result |
+| --- | --- | --- |
+| Review assignments | `project_context` | Goals, checklist entries, progress and version state |
+| Plan work | `preview_goal`, `preview_subgoal` | A proposed goal or checklist entry |
+| Start or check off work | `preview_start`, `preview_check` | A proposed status change |
+| Record activity | `preview_report` | A written update with an optional percentage |
+| Ask for help | `preview_block`, `preview_review` | A blocker or review request |
+| Commit a reviewed change | `apply_change` | An audit receipt and updated state |
+
+Read-only grants expose only `project_context`. Write access remains subject to team membership, project permissions and workflow rules. Checking off a checklist entry does not increase goal progress.
+
+## Approval and recovery
+
+Preview one change at a time. Review the project, item, message, progress and potential notifications. Keep the Codex prompt enabled for `apply_change`. The pilot relies on the client for human approval. The server checks ticket validity and permissions.
+
+- **Expired preview** — Refresh context and request a new preview after ten minutes.
+- **Interrupted submission** — Retry the same ticket to retrieve its receipt. Check the current state before preparing a new submission.
+- **Wrong project or denied access** — Stop and confirm the credential with the owner. Use a separate server name and environment variable for each project.
+
+## Data handling
+
+See the [access and incident guide](SECURITY.md) for revocation steps.
+
+Keep credentials, source code, patches, private logs and manifest values out of tool arguments, issues and commits. Use local Git history as evidence when available. Send only a reviewed summary. Report suspected credential exposure privately to the owner and request revocation.
+
+## Scope and updates
+
+This repository distributes client instructions and configuration examples. The service, database and signing infrastructure stay on the studio server. Background GitHub synchronization, APK signing, publication and role administration are outside this pilot.
+
+Use an approved release tag and review the [changelog](CHANGELOG.md) before updating. Installed copies require a manual update.
+
+© Kahroba Games Studio. Internal use only.
