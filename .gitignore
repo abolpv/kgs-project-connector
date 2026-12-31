@@ -1,0 +1,9 @@
+.DS_Store
+.env
+.env.*
+*.log
+*.pem
+*.key
+*.jks
+config/*.local.toml
+config.toml

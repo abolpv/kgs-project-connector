@@ -1,0 +1,7 @@
+[mcp_servers.kahroba_stage]
+url = "https://staging.example.invalid/panel/mcp/"
+bearer_token_env_var = "KAHROBA_STAGE_TOKEN"
+default_tools_approval_mode = "auto"
+
+[mcp_servers.kahroba_stage.tools.apply_change]
+approval_mode = "prompt"
