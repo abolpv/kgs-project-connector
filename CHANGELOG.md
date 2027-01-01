@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.0-beta.4
+
+- Install multiple Codex connections at once, with offline validation and an optional remote tool check.
+- Read available work, recent reports, review responses, suggestion decisions and audit receipts directly in Codex.
+- Claim work, edit goals and checklist titles, and submit bug suggestions with preview and confirmation.
+- Narrow context by version and item. Reconcile interrupted submissions before proposing another change.
+
 ## v0.1.0-beta.3
 
 - Add the staging bot setup path, per-membership settings and key revocation.

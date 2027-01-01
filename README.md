@@ -1,6 +1,6 @@
 # KGS Project Connector
 
-**Kahroba Games Studio** · Public client toolkit · Staging only · `v0.1.0-beta.3`
+**Kahroba Games Studio** · Public client toolkit · Staging only · `v0.1.0-beta.4`
 
 Use Codex to review assigned work, propose updates and record approved changes in KGS Project Manager. The connector pairs a reusable skill with the studio’s remote Model Context Protocol (MCP) service.
 
@@ -8,12 +8,16 @@ Use Codex to review assigned work, propose updates and record approved changes i
 
 ## Quick start
 
-No GitHub account is required. [Download the ZIP](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.3/kgs-project-connector-v0.1.0-beta.3.zip) and [checksums](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.3/SHA256SUMS) from the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.3) or clone the tagged revision.
+No GitHub account is required. [Download the ZIP](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.4/kgs-project-connector-v0.1.0-beta.4.zip) and [checksums](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.4/SHA256SUMS) from the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.4) or clone the tagged revision.
 
 ```sh
-git clone --branch v0.1.0-beta.3 --depth 1 https://github.com/abolpv/kgs-project-connector.git
+git clone --branch v0.1.0-beta.4 --depth 1 https://github.com/abolpv/kgs-project-connector.git
 cd kgs-project-connector
 ```
+
+**Guided installation** — With Python 3.11+, run `python3 setup_connector.py` to install the skill and merge one or more project configurations. Paste only the settings blocks from the Mini App. The optional `--dry-run --check` reads tool names using credentials in the environment. [Setup guide in Persian](docs/setup.fa.md).
+
+### Manual installation
 
 1. Open the staging bot privately. Choose /start → MCP / Skill → My connections. The owner grants access per project. Claim your key once within 24 hours. Each key lasts seven days unless revoked earlier.
 2. Copy [kahroba-work](skills/kahroba-work/) into `~/.agents/skills/`. Alternatively run `python3 install.py` from the extracted directory. It refuses to overwrite an existing skill.
@@ -27,12 +31,17 @@ cd kgs-project-connector
 
 | Intent | MCP tool | Result |
 | --- | --- | --- |
-| Review assignments | `project_context` | Goals, checklist entries, progress and version state |
+| Review assignments | `project_context` | Assigned and open work, allowed actions, reports, review replies, issue decisions and receipts |
 | Plan work | `preview_goal`, `preview_subgoal` | A proposed goal or checklist entry |
+| Accept an open task | `preview_claim` | Assign to yourself and start |
+| Edit work | `preview_edit_goal`, `preview_edit_subgoal` | Goal title, optional details or checklist title |
+| Propose a bug | `preview_issue` | A suggestion for manager review |
 | Start or check off work | `preview_start`, `preview_check` | A proposed status change |
 | Record activity | `preview_report` | A written update with an optional percentage |
 | Ask for help | `preview_block`, `preview_review` | A blocker or review request |
 | Commit a reviewed change | `apply_change` | An audit receipt and updated state |
+
+Use `version`, `item` and `limit` to focus a query. Page assigned and available work separately using `after` and `after_available`.
 
 Read-only grants expose only `project_context`. Write access remains subject to team membership, project permissions and workflow rules. Checking off a checklist entry does not increase goal progress.
 
