@@ -1,6 +1,6 @@
 # KGS Project Connector
 
-**Kahroba Games Studio** · Public client toolkit · Staging only · `v0.1.0-beta.2`
+**Kahroba Games Studio** · Public client toolkit · Staging only · `v0.1.0-beta.3`
 
 Use Codex to review assigned work, propose updates and record approved changes in KGS Project Manager. The connector pairs a reusable skill with the studio’s remote Model Context Protocol (MCP) service.
 
@@ -8,16 +8,16 @@ Use Codex to review assigned work, propose updates and record approved changes i
 
 ## Quick start
 
-No GitHub account is required. [Download the ZIP](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.2/kgs-project-connector-v0.1.0-beta.2.zip) and [checksums](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.2/SHA256SUMS) from the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.2) or clone the tagged revision.
+No GitHub account is required. [Download the ZIP](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.3/kgs-project-connector-v0.1.0-beta.3.zip) and [checksums](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.3/SHA256SUMS) from the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.3) or clone the tagged revision.
 
 ```sh
-git clone --branch v0.1.0-beta.2 --depth 1 https://github.com/abolpv/kgs-project-connector.git
+git clone --branch v0.1.0-beta.3 --depth 1 https://github.com/abolpv/kgs-project-connector.git
 cd kgs-project-connector
 ```
 
-1. Get the staging endpoint and a personal project credential from the project owner through an approved private channel. Repository access alone does not grant project access.
-2. Copy [kahroba-work](skills/kahroba-work/) into `~/.agents/skills/`. Review any installed copy before replacing it.
-3. Merge the example into `~/.codex/config.toml`. Replace the placeholder URL with the approved endpoint. Keep the token out of the file. Load `KAHROBA_STAGE_TOKEN` from your credential manager before launching Codex.
+1. Open the staging bot privately. Choose /start → MCP / Skill → My connections. The owner grants access per project. Claim your key once within 24 hours. Each key lasts seven days unless revoked earlier.
+2. Copy [kahroba-work](skills/kahroba-work/) into `~/.agents/skills/`. Alternatively run `python3 install.py` from the extracted directory. It refuses to overwrite an existing skill.
+3. Copy the project-specific settings from the Mini App into `~/.codex/config.toml`. The [template](config/codex.example.toml) is illustrative. Load the exact environment variable shown by the Mini App from your credential manager before launching Codex. Never put its value in the file.
 4. Open the project workspace and ask Codex to run `project_context`. Check the project, version and assignments before proposing updates.
 
 > **First session**

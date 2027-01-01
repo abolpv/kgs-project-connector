@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.0-beta.3
+
+- Add the staging bot setup path, per-membership settings and key revocation.
+- Add a local installer and explain the manual fallback and recovery paths.
+
 ## v0.1.0-beta.2
 
 - Offer public downloads without a GitHub account.
