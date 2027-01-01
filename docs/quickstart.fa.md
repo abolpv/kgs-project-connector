@@ -1,6 +1,8 @@
 # شروع کار با KGS Project Connector
 
-این نسخه برای استیجینگ است. برای اتصال، نشانی سرور و کلید شخصی همان پروژه را جداگانه از مالک بگیرید. کلید را در چت، مخزن یا فایل تنظیمات ننویسید.
+[دانلود مستقیم نسخهٔ آزمایشی](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.2/kgs-project-connector-v0.1.0-beta.2.zip) · [دریافت SHA256SUMS](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.2/SHA256SUMS)
+
+دانلود به حساب GitHub نیاز ندارد. قبل از نصب، صحت فایل را طبق راهنمای پایین صفحه بررسی کنید. دسترسی به پروژه همچنان نیازمند کلید اختصاصی است. این نسخه برای استیجینگ است. برای اتصال، نشانی سرور و کلید شخصی همان پروژه را جداگانه از مالک بگیرید. کلید را در چت، مخزن یا فایل تنظیمات ننویسید.
 
 ۱. پوشهٔ `skills/kahroba-work` را در `~/.agents/skills/` قرار دهید.
 

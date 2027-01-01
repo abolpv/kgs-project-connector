@@ -1,6 +1,6 @@
 # KGS Project Connector
 
-**Kahroba Games Studio** · Private developer toolkit · Staging only · `v0.1.0-beta.1`
+**Kahroba Games Studio** · Public client toolkit · Staging only · `v0.1.0-beta.2`
 
 Use Codex to review assigned work, propose updates and record approved changes in KGS Project Manager. The connector pairs a reusable skill with the studio’s remote Model Context Protocol (MCP) service.
 
@@ -8,10 +8,10 @@ Use Codex to review assigned work, propose updates and record approved changes i
 
 ## Quick start
 
-Download the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.1) or clone the tagged revision.
+No GitHub account is required. [Download the ZIP](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.2/kgs-project-connector-v0.1.0-beta.2.zip) and [checksums](https://github.com/abolpv/kgs-project-connector/releases/download/v0.1.0-beta.2/SHA256SUMS) from the [approved beta](https://github.com/abolpv/kgs-project-connector/releases/tag/v0.1.0-beta.2) or clone the tagged revision.
 
 ```sh
-git clone --branch v0.1.0-beta.1 --depth 1 https://github.com/abolpv/kgs-project-connector.git
+git clone --branch v0.1.0-beta.2 --depth 1 https://github.com/abolpv/kgs-project-connector.git
 cd kgs-project-connector
 ```
 
@@ -56,4 +56,4 @@ This repository distributes client instructions and configuration examples. The 
 
 Use an approved release tag and review the [changelog](CHANGELOG.md) before updating. Installed copies require a manual update.
 
-© Kahroba Games Studio. Internal use only.
+© Kahroba Games Studio. All rights reserved.

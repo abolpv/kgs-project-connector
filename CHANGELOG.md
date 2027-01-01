@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.0-beta.2
+
+- Offer public downloads without a GitHub account.
+- Keep the staging service private and credentials separate. The skill and MCP configuration remain unchanged.
+
 ## v0.1.0-beta.1
 
 - Add the Kahroba work skill for local Codex sessions.
