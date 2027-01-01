@@ -5,3 +5,6 @@ default_tools_approval_mode = "auto"
 
 [mcp_servers.kahroba_stage.tools.apply_change]
 approval_mode = "prompt"
+
+[mcp_servers.kahroba_stage.tools.manifest_read]
+approval_mode = "prompt"

@@ -25,6 +25,8 @@ default_tools_approval_mode = "auto"
 
 [mcp_servers.kahroba_stage_{number}.tools.apply_change]
 approval_mode = "prompt"
+[mcp_servers.kahroba_stage_{number}.tools.manifest_read]
+approval_mode = "prompt"
 """
 
 
@@ -181,5 +183,77 @@ class TestSetup(unittest.TestCase):
             self.assertEqual(list(self.home.iterdir()), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_upgrade_adds_required_read_approval(self):
+        old=block().split('[mcp_servers.kahroba_stage_42.tools.manifest_read]')[0]
+        self.existing(old.encode())
+        self.paste(block())
+        self.assertTrue(self.config.read_text().startswith(old))
+        tools=tomllib.loads(self.config.read_text())['mcp_servers']['kahroba_stage_42']['tools']
+        self.assertEqual(tools['manifest_read']['approval_mode'],'prompt')
+        self.assertTrue((self.skill.parent/"scripts"/"kgs.py").is_file())
+
+    def test_manifest_prompt_mandatory_for_new_and_existing_servers(self):
+        old = block().split("[mcp_servers.kahroba_stage_42.tools.manifest_read]")[0]
+        for new in (old, block().replace('manifest_read]\napproval_mode = "prompt"',
+                                          'manifest_read]\napproval_mode = "auto"'),
+                    block() + '[mcp_servers.kahroba_stage_42.tools.extra]\napproval_mode = "prompt"'):
+            with self.assertRaises(setup.SetupError):
+                self.paste(new, check=True)
+        self.https.assert_not_called()
+        self.assertFalse(self.config.exists())
+        for current in (old + "other = true", old.replace("auto", "prompt"),
+                        old.replace(URL, URL + "other"), old.replace("_42_TOKEN", "_89_TOKEN")):
+            self.existing(current.encode())
+            with self.assertRaises(setup.SetupError):
+                self.paste(block())
+            self.assertEqual(self.config.read_bytes(), current.encode())
+        self.assertFalse(self.skills.exists())
+
+    def test_crlf_legacy_upgrade_and_new_project_in_one_operation(self):
+        old = block().split("[mcp_servers.kahroba_stage_42.tools.manifest_read]")[0]
+        original = ("# keep this\n" + old + "# footer").replace("\n", "\r\n").encode()
+        self.existing(original)
+        self.paste(block(9) + block())
+        data = self.config.read_bytes()
+        self.assertTrue(data.startswith(original))
+        self.assertNotIn(b"\n", data.replace(b"\r\n", b""))
+        self.assertEqual(tomllib.loads(data.decode()), tomllib.loads(block(9) + block()))
+        self.paste(block() + block(9))
+        self.assertEqual(self.config.read_bytes(), data)
+
+    def test_unchanged_beta4_skill_gets_backup_on_upgrade(self):
+        legacy = b"fixture of reviewed legacy skill"
+        self.skill.parent.mkdir(parents=True)
+        self.skill.write_bytes(legacy)
+        with patch("install.BETA4_SHA256", hashlib.sha256(legacy).hexdigest()):
+            self.paste(block(), dry_run=True)
+            self.assertEqual(list(self.skill.parent.iterdir()), [self.skill])
+            self.assertEqual(self.skill.read_bytes(), legacy)
+            self.paste(block())
+            self.paste(block())
+        self.assertEqual((self.skill.parent / "SKILL.beta.4.md.bak").read_bytes(), legacy)
+        self.assertEqual(self.skill.read_bytes(), setup.SKILL_SOURCE.read_bytes())
+        for name in ("watch.py", "kgs.py"):
+            self.assertEqual((self.skill.parent / "scripts" / name).read_bytes(),
+                             (setup.SKILL_SOURCE.parent / "scripts" / name).read_bytes())
+
+    def test_custom_script_cannot_be_overwritten_or_merged(self):
+        self.paste(block())
+        script = self.skill.parent / "scripts" / "watch.py"
+        script.write_text("# local changes")
+        original = self.config.read_bytes()
+        with self.assertRaises(setup.SetupError):
+            self.paste(block(9), check=True)
+        self.assertEqual(script.read_text(), "# local changes")
+        self.assertEqual(self.config.read_bytes(), original)
+        self.https.assert_not_called()
+
+    @unittest.skipUnless(os.name == "posix", "requires unprivileged symlinks")
+    def test_scripts_directory_cannot_redirect_installer(self):
+        self.skill.parent.mkdir(parents=True)
+        self.skill.write_bytes(setup.SKILL_SOURCE.read_bytes())
+        (self.skill.parent / "scripts").symlink_to(self.home, target_is_directory=True)
+        with self.assertRaises(setup.SetupError):
+            self.paste(block())
+        self.assertFalse((self.home / "watch.py").exists())
+        self.assertFalse(self.config.exists())

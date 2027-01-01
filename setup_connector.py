@@ -14,19 +14,14 @@ if sys.version_info < (3, 11):
     raise SystemExit("Use Python 3.11+ or follow docs/quickstart.fa.md for manual setup.")
 
 import tomllib
-from install import install
+from install import SKILL_SOURCE, SetupError, install, install_plan
 
 # Pin the entire URL, including HTTPS, port and path. Keep internal endpoints
 # out of the public distribution. A host migration needs a reviewed release.
 STAGE_URL_DIGESTS = {
     "5a7069231060b292a17aaebf86a8dd5bc979615c96fa7ec011a5bb2cbb47ed73",
 }
-SKILL_SOURCE = Path(__file__).resolve().parent / "skills" / "kahroba-work" / "SKILL.md"
 MAX_INPUT = 64 * 1024
-
-
-class SetupError(Exception):
-    """A safe diagnostic. Never include input, config values or server responses."""
 
 
 def parse_toml(data):
@@ -60,9 +55,10 @@ def read_blocks(stream):
             "url": url,
             "bearer_token_env_var": f"KAHROBA_STAGE_{match[1]}_TOKEN",
             "default_tools_approval_mode": "auto",
-            "tools": {"apply_change": {"approval_mode": "prompt"}},
+            "tools": {"apply_change": {"approval_mode": "prompt"},
+                      "manifest_read": {"approval_mode": "prompt"}},
         }:
-            raise SetupError("Use the exact panel settings with apply_change approval set to prompt.")
+            raise SetupError("Use the panel settings with both apply_change and manifest_read set to prompt.")
     return servers
 
 
@@ -74,8 +70,15 @@ def merge(original, servers):
     additions = []
     for name, fields in servers.items():
         env = fields["bearer_token_env_var"]
+        legacy = {**fields, "tools": {"apply_change": {"approval_mode": "prompt"}}}
+        read_prompt = (f'[mcp_servers.{name}.tools.manifest_read]\n'
+                       'approval_mode = "prompt"\n')
         for other, current in existing.items():
             if other == name and current == fields:
+                continue
+            if other == name and current == legacy:
+                # Add the missing beta.5 gate only. Never rewrite the existing block.
+                additions.append(read_prompt)
                 continue
             if other.casefold() == name or str(current.get("bearer_token_env_var", "")).upper() == env:
                 raise SetupError(f"Conflicting server or environment variable for {name}. Review config.")
@@ -87,7 +90,7 @@ def merge(original, servers):
                 f'bearer_token_env_var = "{env}"\n'
                 'default_tools_approval_mode = "auto"\n'
                 f'[mcp_servers.{name}.tools.apply_change]\n'
-                'approval_mode = "prompt"\n'
+                'approval_mode = "prompt"\n' + read_prompt
             )
     if not additions:
         return original
@@ -166,16 +169,9 @@ def check_tools(fields):
 def run(stream, config_dir, skill_root, *, check=False, dry_run=False):
     servers = read_blocks(stream)
     path = config_dir / "config.toml"
-    skill = skill_root / "kahroba-work" / "SKILL.md"
-    for directory in (config_dir, skill_root.parent, skill_root, skill.parent):
-        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
-            raise SetupError("Use regular local directories for the Codex config and skill.")
-    if SKILL_SOURCE.is_symlink() or not SKILL_SOURCE.is_file():
-        raise SetupError("Missing bundled skill. Verify the release.")
-    installed = skill.parent.exists()
-    if installed and (skill.is_symlink() or not skill.is_file()
-                      or skill.read_bytes() != SKILL_SOURCE.read_bytes()):
-        raise SetupError("Existing skill differs. Back it up and review the release before updating.")
+    if config_dir.is_symlink() or (config_dir.exists() and not config_dir.is_dir()):
+        raise SetupError("Use a regular local directory for the Codex config.")
+    changes = install_plan(skill_root)
     original = read_config(path)
     updated = merge(original or b"", servers)
     for name, fields in servers.items():
@@ -186,7 +182,7 @@ def run(stream, config_dir, skill_root, *, check=False, dry_run=False):
     if dry_run:
         print("Dry run complete. No files changed.")
         return
-    if not installed:
+    if changes:
         install(skill_root)
     if original != updated:
         save_config(path, original, updated)
