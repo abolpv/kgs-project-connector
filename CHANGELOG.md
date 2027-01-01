@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.0-beta.5
+
+- Provision project credentials automatically until revocation. Upgrade beta.4 settings with a required manifest read prompt.
+- Expand the write connection to 27 tools. Correct reports, reopen checklist steps, manage requests and pending bug suggestions, and require separate confirmation for each deletion.
+- List manifest names, retrieve one approved value locally and add a new key. Existing entries remain under owner control.
+- Upload binary attachments and builds directly or start a Telegram handoff with `/attach` or `/build`.
+- Add an optional offline file change monitor and Persian workflow guides.
+
 ## v0.1.0-beta.4
 
 - Install multiple Codex connections at once, with offline validation and an optional remote tool check.
